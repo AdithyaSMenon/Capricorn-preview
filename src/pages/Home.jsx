@@ -164,9 +164,6 @@ export default function Home() {
                 <Link to="/contact" className="btn btn-outline-white">Contact Us</Link>
               </div>
             </div>
-            <div className="hero-image-wrap" aria-hidden="true">
-              <div className="hero-art"><svg viewBox="0 0 360 360" fill="none"><circle cx="180" cy="180" r="150"/><circle cx="180" cy="180" r="108"/><circle cx="180" cy="180" r="64"/><path d="M180 30v300M30 180h300M74 74l212 212M74 286L286 74"/><circle cx="180" cy="180" r="14" className="art-dot"/><circle cx="288" cy="180" r="7" className="art-dot"/><circle cx="74" cy="74" r="5" className="art-dot"/></svg><div className="hero-art-caption">CAPRICORN DIAGNOSTICS <span>EST. 1998 / KERALA</span></div></div>
-            </div>
           </div>
         </div>
       </section>
