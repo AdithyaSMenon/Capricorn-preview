@@ -67,13 +67,9 @@ export default function LaboratorySolutions() {
       </section>
 
       {/* Analyzer Sections */}
-      <div className="container">
-        {ANALYZERS.map((a, i) => (
-          <div key={a.id} className={`solution-feature${i % 2 !== 0 ? ' reverse' : ''}`}>
-            <div className="sol-img-placeholder">
-              <svg width="48" height="48" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-              <span>{a.title} Image</span>
-            </div>
+      <div className="container solutions-grid">
+        {ANALYZERS.map((a) => (
+          <article key={a.id} className="solution-feature">
             <div className="solution-content">
               <span className="section-label">{a.label}</span>
               <h2>{a.title}</h2>
@@ -87,7 +83,7 @@ export default function LaboratorySolutions() {
                 ))}
               </div>
             </div>
-          </div>
+          </article>
         ))}
       </div>
 
@@ -102,7 +98,7 @@ export default function LaboratorySolutions() {
           <div className="support-grid">
             {SUPPORT_ITEMS.map((s, i) => (
               <div key={i} className="support-card">
-                <div className="support-card-icon">{s.icon}</div>
+                <div className="support-card-icon" aria-hidden="true">{String(i + 1).padStart(2, "0")}</div>
                 <h4>{s.title}</h4>
               </div>
             ))}

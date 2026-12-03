@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import Layout from '../components/layout/Layout';
-import logo from '../assets/logo.png';
 import '../styles/about.css';
 
 const COMMITMENT = [
@@ -51,24 +50,10 @@ export default function About() {
                 contribute to better patient care.
               </p>
             </div>
-            <div className="story-image">
-              <img
-                src={logo}
-                alt="Capricorn Diagnostics"
-                style={{
-                  width: '100%',
-                  maxWidth: '320px',
-                  objectFit: 'contain',
-                  borderRadius: 'var(--radius-xl)',
-                  background: 'white',
-                  padding: '2rem',
-                  boxShadow: '0 8px 32px rgba(26,86,219,0.12)',
-                  border: '1px solid var(--gray-100)',
-                  display: 'block',
-                  margin: '0 auto',
-                }}
-              />
-            </div>
+            <aside className="story-facts" aria-label="Company at a glance">
+              <span className="section-label">At a glance</span>
+              <dl><dt>1998</dt><dd>Established in Kerala</dd><dt>Thrissur</dt><dd>Based in Kerala, India</dd><dt>Diagnostic supply</dt><dd>Reagents, consumables, kits and testing solutions</dd></dl>
+            </aside>
           </div>
         </div>
       </section>

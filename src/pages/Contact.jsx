@@ -136,7 +136,7 @@ export default function Contact() {
             {/* Form */}
             <div className="contact-form-card">
               {submitted ? (
-                <div className="submit-success">
+                <div className="submit-success" role="status">
                   <div className="submit-success-icon">
                     <svg width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
                   </div>
@@ -147,21 +147,21 @@ export default function Contact() {
               ) : (
                 <>
                   <h3>Send an Enquiry</h3>
-                  {error && <div className="login-error">{error}</div>}
+                  {error && <div className="login-error" role="alert">{error}</div>}
                   <form className="form-stack" onSubmit={handleSubmit} id="enquiry-form">
                     <div className="form-row">
                       <div className="form-group">
                         <label htmlFor="c-name">Name *</label>
-                        <input id="c-name" name="name" className="form-control" required value={form.name} onChange={handleChange} placeholder="Your full name" />
+                        <input id="c-name" name="name" autoComplete="name" className="form-control" required value={form.name} onChange={handleChange} placeholder="Your full name" />
                       </div>
                       <div className="form-group">
                         <label htmlFor="c-phone">Phone *</label>
-                        <input id="c-phone" name="phone" className="form-control" required value={form.phone} onChange={handleChange} placeholder="+91 XXXXX XXXXX" />
+                        <input id="c-phone" name="phone" type="tel" autoComplete="tel" className="form-control" required value={form.phone} onChange={handleChange} placeholder="+91 XXXXX XXXXX" />
                       </div>
                     </div>
                     <div className="form-group">
                       <label htmlFor="c-email">Email</label>
-                      <input id="c-email" name="email" type="email" className="form-control" value={form.email} onChange={handleChange} placeholder="your@email.com" />
+                      <input id="c-email" name="email" autoComplete="email" type="email" className="form-control" value={form.email} onChange={handleChange} placeholder="your@email.com" />
                     </div>
                     <div className="form-row">
                       <div className="form-group">
@@ -179,7 +179,7 @@ export default function Contact() {
                     </div>
                     <div className="form-group">
                       <label htmlFor="c-message">Message</label>
-                      <textarea id="c-message" name="message" className="form-control" value={form.message} onChange={handleChange} placeholder="How can we help you?" />
+                      <textarea id="c-message" name="message" rows={5} className="form-control" value={form.message} onChange={handleChange} placeholder="How can we help you?" />
                     </div>
                     <button type="submit" className="btn btn-primary" disabled={submitting} style={{ width: '100%', justifyContent: 'center' }}>
                       {submitting ? 'Sending...' : 'Send Enquiry'}

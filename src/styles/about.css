@@ -124,3 +124,14 @@
   .commitment-grid { grid-template-columns: 1fr; }
 }
 .about-hero{background:#0c1424;}
+/* V5: editorial, image-free company profile */
+.about-hero { background: linear-gradient(120deg,#0c1424,#142b3d); padding: clamp(2.5rem,5vw,4.5rem) 0; }
+.story-grid { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: clamp(1.5rem,4vw,3rem); }
+.story-facts { background:#f1f5f9; border:1px solid #e2e8f0; border-radius:14px; padding:clamp(1.25rem,3vw,2rem); }
+.story-facts dl { margin: 0; }
+.story-facts dt { font-size:clamp(1.15rem,2.4vw,1.8rem); font-weight:700; color:#0c1424; margin-top:1.2rem; }
+.story-facts dd { margin: .25rem 0 1rem; color:#475569; }
+.mv-card,.commitment-card { box-shadow:none; border:1px solid #e2e8f0; padding:clamp(1.25rem,3vw,2rem); }
+.commitment-num { background:#e5f3f1; color:#08786f; }
+@media(max-width:768px){.story-grid{grid-template-columns:minmax(0,1fr);}}
+@media(prefers-reduced-motion:reduce){.commitment-card{transition:none;}.commitment-card:hover{transform:none;}}

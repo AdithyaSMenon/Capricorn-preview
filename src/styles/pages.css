@@ -308,3 +308,26 @@
 .brand-card-full,.support-card,.contact-info-card,.contact-form-card{box-shadow:none;border:1px solid #e2e8f0;border-radius:14px;}
 .contact-grid>* , .solution-feature>*{min-width:0;overflow-wrap:anywhere;}
 @media(max-width:600px){.form-row{grid-template-columns:1fr;}.brand-card-full{flex-wrap:wrap;}}
+/* V5: consistent public-page design, no photo placeholders */
+.brands-hero,.solutions-hero,.contact-hero { background:linear-gradient(120deg,#0c1424,#142b3d); }
+.brands-grid-full { grid-template-columns:repeat(2,minmax(0,1fr)); padding:0; }
+.brand-card-full { padding:clamp(1rem,2.5vw,1.75rem); align-items:center; text-align:left; }
+.brand-info { min-width:0; overflow-wrap:anywhere; }
+.brand-logo-placeholder { background:#fff; border:1px solid #e2e8f0; width:88px; height:72px; }
+.brand-logo-placeholder[hidden] { display:none; }
+.brand-logo-placeholder img { width:100%; height:100%; object-fit:contain; }
+.solutions-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.25rem; padding-bottom:3rem; }
+.solution-feature,.solution-feature:last-of-type { display:block; padding:clamp(1.25rem,3vw,2rem); border:1px solid #e2e8f0; border-radius:14px; background:#fff; }
+.solution-content h2 { font-size:clamp(1.25rem,2.4vw,1.65rem); }
+.sol-feature-item { align-items:flex-start; }
+.sol-feature-item svg { margin-top:.2rem; }
+.support-card-icon { border-radius:10px; font-weight:700; }
+.contact-grid { grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:clamp(1.25rem,3vw,2.5rem); }
+.contact-info-card { padding:1rem; }
+.contact-info-card > div:last-child { min-width:0; overflow-wrap:anywhere; }
+.contact-form-card { padding:clamp(1.25rem,3vw,2rem); }
+.contact-form-card .form-control { min-height:44px; width:100%; }
+.contact-form-card textarea { resize:vertical; }
+.form-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media(max-width:768px){.brands-grid-full,.solutions-grid,.contact-grid,.form-row{grid-template-columns:minmax(0,1fr);}.brand-card-full{flex-direction:row;align-items:center;flex-wrap:nowrap;}}
+@media(prefers-reduced-motion:reduce){.brand-card-full,.support-card,.contact-info-card{transition:none;}.brand-card-full:hover,.support-card:hover{transform:none;}}
