@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import Layout from '../components/layout/Layout';
 import '../styles/pages.css';
@@ -71,7 +72,8 @@ const INITIAL_FORM = {
 };
 
 export default function Contact() {
-  const [form, setForm]           = useState(INITIAL_FORM);
+  const [searchParams] = useSearchParams();
+  const [form, setForm] = useState(() => ({ ...INITIAL_FORM, product_of_interest: searchParams.get('product') || '' }));
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted]   = useState(false);
   const [error, setError]           = useState('');

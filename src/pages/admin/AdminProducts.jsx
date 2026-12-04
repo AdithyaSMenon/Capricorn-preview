@@ -294,7 +294,7 @@ export default function AdminProducts() {
               </div>
               <div className="form-group">
                 <label>Description</label>
-                <textarea className="form-control" rows={3} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Short product description (2–4 lines)" />
+                <textarea className="form-control" rows={7} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Describe the product, key features and technical specifications. Use separate lines for readability." />
               </div>
 
               {/* Product Image File / URL */}

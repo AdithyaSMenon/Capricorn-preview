@@ -6,6 +6,7 @@ import LoadingSpinner from './components/ui/LoadingSpinner';
 import Home                 from './pages/Home';
 import About                from './pages/About';
 import Products             from './pages/Products';
+import ProductDetails       from './pages/ProductDetails';
 import BrandPartners        from './pages/BrandPartners';
 import LaboratorySolutions  from './pages/LaboratorySolutions';
 import Contact              from './pages/Contact';
@@ -37,6 +38,7 @@ export default function App() {
           <Route path="/"              element={<Home />} />
           <Route path="/about"         element={<About />} />
           <Route path="/products"      element={<Products />} />
+          <Route path="/products/:id" element={<ProductDetails />} />
           <Route path="/brand-partners" element={<BrandPartners />} />
           <Route path="/lab-solutions" element={<LaboratorySolutions />} />
           <Route path="/contact"       element={<Contact />} />

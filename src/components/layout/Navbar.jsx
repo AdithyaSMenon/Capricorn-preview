@@ -16,24 +16,24 @@ export default function Navbar() {
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
   const headerRef = useRef(null);
-  const brandRef = useRef(null);
   const buttonRef = useRef(null);
 
   useEffect(() => { setMenuOpen(false); }, [location]);
 
   useEffect(() => {
     const header = headerRef.current;
-    const brand = brandRef.current;
     let frame = null;
     let wasCollapsed = false;
     const update = () => {
       frame = null;
-      const height = brand.offsetHeight;
-      const distance = Math.min(height, Math.max(0, window.scrollY));
-      const progress = height ? distance / height : 1;
-      header.style.setProperty('--header-offset', `${distance}px`);
-      header.style.setProperty('--brand-progress', String(progress));
-      const next = progress >= 1;
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const progress = Math.min(1, Math.max(0, window.scrollY / 150));
+      // Move left before compressing the header so the logo never crosses the links.
+      const slide = reduceMotion ? Number(progress >= 0.5) : Math.min(1, progress / 0.6);
+      const fold = reduceMotion ? Number(progress >= 0.5) : Math.max(0, (progress - 0.6) / 0.4);
+      header.style.setProperty('--brand-slide', String(slide));
+      header.style.setProperty('--brand-fold', String(fold));
+      const next = fold >= 1;
       if (next !== wasCollapsed) {
         wasCollapsed = next;
         setCollapsed(next);
@@ -68,17 +68,10 @@ export default function Navbar() {
     <>
       <div className="cap-header-spacer" aria-hidden="true" />
       <header ref={headerRef} className={`cap-header${collapsed ? ' is-collapsed' : ''}`}>
-        <div ref={brandRef} className="cap-brand-row" aria-hidden={collapsed ? true : undefined} inert={collapsed}>
-          <div className="cap-brand-inner">
-            <Link to="/" className="navbar-logo" aria-label="Capricorn Diagnostics home">
-              <img src={logo} alt="Capricorn Diagnostics" className="navbar-logo-img" />
-            </Link>
-            <div className="cap-brand-title" aria-label="Capricorn Diagnostics">
-              <span className="cap-brand-name">Capricorn</span>
-              <span className="cap-brand-subtitle">Diagnostics</span>
-            </div>
-          </div>
-        </div>
+        <div className="cap-header-content">
+          <Link to="/" className="navbar-logo" aria-label="Capricorn Diagnostics home">
+            <img src={logo} alt="Capricorn Diagnostics" className="navbar-logo-img" />
+          </Link>
         <nav aria-label="Main navigation" className="navbar">
           <div className="navbar-inner">
             <div className="navbar-links">
@@ -91,7 +84,6 @@ export default function Navbar() {
                 Contact Us
               </NavLink>
             </div>
-            <NavLink to="/" end className="cap-mobile-home">Home</NavLink>
             <button ref={buttonRef} type="button" aria-expanded={menuOpen} aria-controls={menuOpen ? 'mobile-navigation' : undefined}
               className={`hamburger${menuOpen ? ' open' : ''}`} onClick={() => setMenuOpen(v => !v)}
               aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}>
@@ -99,6 +91,7 @@ export default function Navbar() {
             </button>
           </div>
         </nav>
+        </div>
         {menuOpen && (
           <nav id="mobile-navigation" aria-label="Mobile navigation" className="mobile-menu open">
             {navLinks.map(link => (

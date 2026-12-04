@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import Layout from '../components/layout/Layout';
@@ -9,35 +9,78 @@ import '../styles/products.css';
 
 function ProductCard({ product, brandName }) {
   const [imageFailed, setImageFailed] = useState(false);
+  const imageDialog = useRef(null);
   useEffect(() => setImageFailed(false), [product.image_url]);
   return (
     <article className="product-card">
       <div className="product-img">
         {product.image_url && !imageFailed
-          ? <img src={product.image_url} alt={product.name} loading="lazy" onError={() => setImageFailed(true)} />
+          ? <button type="button" className="product-image-button" aria-label={`Enlarge image of ${product.name}`} onClick={() => imageDialog.current?.showModal()}>
+              <img src={product.image_url} alt={product.name} loading="lazy" onError={() => setImageFailed(true)} />
+              <span className="product-zoom-label">Enlarge image</span>
+            </button>
           : <>
               <svg width="32" height="32" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
               <span>Image unavailable</span>
             </>
         }
       </div>
+      {product.image_url && !imageFailed && <dialog ref={imageDialog} className="product-image-dialog" aria-label={`Image of ${product.name}`} onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+        <div className="product-image-dialog-inner">
+          <button type="button" className="product-dialog-close" onClick={() => imageDialog.current?.close()} aria-label="Close enlarged image">Close ×</button>
+          <img src={product.image_url} alt={product.name} loading="lazy" />
+          <p>{product.name}</p>
+        </div>
+      </dialog>}
       <div className="product-body">
         <div className="product-brand">{brandName || product.categories?.name || 'Diagnostic products'}</div>
-        <h3 className="product-name">{product.name}</h3>
-        {product.description && <p className="product-desc">{product.description}</p>}
+        <h3 className="product-name"><Link to={`/products/${product.id}`}>{product.name}</Link></h3>
         <div className="product-actions">
-          {product.brochure_url
-            ? <a href={product.brochure_url} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm" download>
-                <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                Brochure
-              </a>
-            : null
-          }
-          <Link to="/contact" className="btn btn-primary btn-sm" style={{ flex: 1, justifyContent: 'center' }}>Enquire</Link>
+          <Link to={`/products/${product.id}`} className="btn btn-primary btn-sm">View Details</Link>
         </div>
       </div>
     </article>
   );
+}
+
+function CategoryRow({ name, products, brands }) {
+  const track = useRef(null);
+  const [expanded, setExpanded] = useState(false);
+  const [edges, setEdges] = useState({ left: false, right: false });
+  useEffect(() => {
+    const element = track.current;
+    if (!element) return;
+    const update = () => setEdges({ left: element.scrollLeft > 2, right: element.scrollLeft + element.clientWidth < element.scrollWidth - 2 });
+    update();
+    element.addEventListener('scroll', update, { passive: true });
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+    observer?.observe(element);
+    window.addEventListener('resize', update);
+    return () => { element.removeEventListener('scroll', update); observer?.disconnect(); window.removeEventListener('resize', update); };
+  }, [products.length, expanded]);
+  const move = direction => {
+    const element = track.current;
+    const card = element?.firstElementChild;
+    if (!card) return;
+    const gap = parseFloat(getComputedStyle(element).columnGap) || 0;
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    element.scrollBy({ left: direction * (card.getBoundingClientRect().width + gap), behavior });
+  };
+  return <section className="catalog-row" aria-label={name}>
+    <div className="catalog-row-header">
+      <div><h3>{name}</h3><span className="products-count">{products.length} product{products.length === 1 ? '' : 's'}</span></div>
+      <div className="catalog-row-controls">
+        {products.length > 1 && <button type="button" className="catalog-view-all" aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>{expanded ? 'Swipe view' : 'View all'}</button>}
+        {!expanded && (edges.left || edges.right) && <>
+          <button type="button" className="catalog-arrow" aria-label={`Previous ${name} products`} disabled={!edges.left} onClick={() => move(-1)}>‹</button>
+          <button type="button" className="catalog-arrow" aria-label={`Next ${name} products`} disabled={!edges.right} onClick={() => move(1)}>›</button>
+        </>}
+      </div>
+    </div>
+    <div ref={track} className={expanded ? 'products-grid' : 'catalog-track'} tabIndex={expanded ? undefined : 0} aria-label={`${name} products${expanded ? '' : ', scroll horizontally'}`}>
+      {products.map(p => <ProductCard key={p.id} product={p} brandName={p.brand_name || brands[p.brand_id]} />)}
+    </div>
+  </section>;
 }
 
 export default function Products() {
@@ -84,6 +127,14 @@ export default function Products() {
     const searchMatch = !search || [p.name, p.description, p.brand_name, brands[p.brand_id], p.categories?.name].filter(Boolean).join(" ").toLowerCase().includes(search.trim().toLowerCase());
     return catMatch && searchMatch;
   });
+
+  // Existing database category order is preserved; uncategorised products remain visible.
+  const categoryGroups = new Map(categories.map(cat => [cat.name, []]));
+  for (const product of filtered) {
+    const name = product.categories?.name || 'Other products';
+    if (!categoryGroups.has(name)) categoryGroups.set(name, []);
+    categoryGroups.get(name).push(product);
+  }
 
   return (
     <Layout>
@@ -136,9 +187,9 @@ export default function Products() {
                 {search.trim() || selectedCat ? <button type="button" className="btn btn-primary" onClick={() => { setSearch(''); setCategory(''); }}>View all products</button> : <Link className="btn btn-primary" to="/contact">Contact us</Link>}
               </div>
             ) : (
-              <div className="products-grid">
-                {filtered.map(p => (
-                  <ProductCard key={p.id} product={p} brandName={p.brand_name || brands[p.brand_id]} />
+              <div className="catalog-rows">
+                {[...categoryGroups].filter(([, items]) => items.length > 0).map(([name, items]) => (
+                  <CategoryRow key={name} name={name} products={items} brands={brands} />
                 ))}
               </div>
             )}
