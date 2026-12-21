@@ -1,8 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import Layout from '../components/layout/Layout';
-import LoadingSpinner from '../components/ui/LoadingSpinner';
 import '../styles/home.css';
 
 const DEFAULT_STATS = [
@@ -121,11 +120,92 @@ const LAB_SOLUTIONS = [
   },
 ];
 
-const BRAND_NAMES = [
-  'Roche Diagnostics','J. Mitra & Co.','Reckon Diagnostics','Human',
-  'Medsource Ozone','Hindustan Latex','Biolab','Lilac Medicare',
-  'Peerless Biotech','On Call Plus','Labtech Medico','Heme Diamed','LabX',
-];
+function PartnerCard({ brand }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <li className="partner-tile">
+      {brand.logo_url && !failed && (
+        <img src={brand.logo_url} alt="" loading="lazy" onError={() => setFailed(true)} />
+      )}
+      <span>{brand.name}</span>
+    </li>
+  );
+}
+
+function PartnerStrip() {
+  const [brands, setBrands] = useState([]);
+  const [edges, setEdges] = useState({ previous: false, next: false });
+  const track = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        const { data, error } = await supabase.from('brands')
+          .select('id,name,logo_url').order('name');
+        if (active && !error) setBrands(data || []);
+      } catch {
+        // Keep the rest of the homepage usable if the directory is unavailable.
+      }
+    }
+    load();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    const row = track.current;
+    if (!row) return;
+    const measure = () => {
+      const previous = row.scrollLeft > 1;
+      const next = row.scrollLeft + row.clientWidth < row.scrollWidth - 1;
+      setEdges(old => old.previous === previous && old.next === next ? old : { previous, next });
+    };
+    measure();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(row);
+    row.addEventListener('scroll', measure, { passive: true });
+    window.addEventListener('resize', measure);
+    return () => {
+      observer?.disconnect();
+      row.removeEventListener('scroll', measure);
+      window.removeEventListener('resize', measure);
+    };
+  }, [brands]);
+
+  function move(direction) {
+    const row = track.current;
+    if (!row?.children[1]) return;
+    const step = row.children[1].offsetLeft - row.children[0].offsetLeft;
+    row.scrollBy({ left: direction * step });
+  }
+
+  if (!brands.length) return null;
+  const scrollable = edges.previous || edges.next;
+  return (
+    <section className="section brands-strip" aria-labelledby="partner-title">
+      <div className="container">
+        <div className="section-header">
+          <span className="section-label">Partners</span>
+          <h2 id="partner-title">Our Brand Partners</h2>
+        </div>
+        <ul ref={track} className="partner-track" tabIndex={scrollable ? 0 : undefined}
+          aria-label="Brand partners" onKeyDown={event => {
+            if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+              event.preventDefault();
+              move(event.key === 'ArrowRight' ? 1 : -1);
+            }
+          }}>
+          {brands.map(brand => <PartnerCard key={brand.id + ':' + brand.logo_url} brand={brand} />)}
+        </ul>
+        <div className="partner-actions">
+          {scrollable && <button type="button" aria-label="Previous brand" disabled={!edges.previous} onClick={() => move(-1)}>←</button>}
+          <Link to="/brand-partners" className="btn btn-outline btn-sm">View All Partners</Link>
+          {scrollable && <button type="button" aria-label="Next brand" disabled={!edges.next} onClick={() => move(1)}>→</button>}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function Home() {
   const [stats, setStats]           = useState(DEFAULT_STATS);
@@ -252,23 +332,7 @@ export default function Home() {
       </section>
 
       {/* ── Brand Partners ── */}
-      <section className="section brands-strip">
-        <div className="container">
-          <div className="section-header">
-            <span className="section-label">Partners</span>
-            <h2>Our Brand Partners</h2>
-            <p>We are proud to be authorized distributors for leading diagnostic brands.</p>
-          </div>
-          <div className="brands-grid-preview">
-            {BRAND_NAMES.map((b, i) => (
-              <div key={i} className="brand-chip">{b}</div>
-            ))}
-          </div>
-          <div style={{ textAlign: 'center', marginTop: '2rem' }}>
-            <Link to="/brand-partners" className="btn btn-outline btn-sm">View All Partners →</Link>
-          </div>
-        </div>
-      </section>
+      <PartnerStrip />
 
       {/* ── Lab Solutions ── */}
       <section className="section lab-solutions-preview">
