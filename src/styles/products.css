@@ -350,3 +350,54 @@
 .product-detail-back { display:inline-block; color:#08786f; padding:.5rem 0; }
 .product-detail-section :is(a,button):focus-visible { outline:2px solid #08786f; outline-offset:3px; }
 @media(max-width:760px) { .product-detail-grid { grid-template-columns:1fr; gap:1.25rem; } .product-detail-actions .btn { flex:1 1 100%; } }
+
+/* Keep the original pixels of small photos and leave the controls clear of labels. */
+.catalog-rows .product-image-button {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  place-items: center;
+  gap: 6px;
+  min-height: 0;
+}
+.catalog-rows .product-img .product-zoom-label {
+  position: static;
+  color: var(--primary-dark);
+  border: 0;
+  background: var(--primary-light);
+  border-radius: 99px;
+  padding: .4rem .8rem;
+  font-size: .75rem;
+}
+.product-detail-image { aspect-ratio: 5 / 4; }
+.catalog-rows .product-image-button img,
+.product-detail-image img,
+.product-image-dialog-inner img {
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: scale-down;
+}
+.product-image-dialog-inner img { max-height: 72dvh; }
+.product-image-dialog-inner p { overflow-wrap: anywhere; }
+/* Magnification is opt-in. Default to the source resolution or smaller. */
+body:has(.product-image-dialog[open]) { overflow: hidden; }
+.product-image-dialog { width: min(92vw, 900px); }
+.product-image-dialog-inner .photo-controls {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+}
+.photo-viewport {
+  display: flex;
+  width: 100%;
+  overflow: auto;
+  max-height: 60dvh;
+  overscroll-behavior: contain;
+}
+.photo-viewport img { max-height: 60dvh; margin: auto; flex: none; }
+.photo-viewport img.photo-zoomed { max-width: none; max-height: none; object-fit: contain; }
+.product-image-dialog-inner a { color: var(--primary-dark); font-weight: 600; }

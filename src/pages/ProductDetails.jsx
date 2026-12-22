@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import Layout from '../components/layout/Layout';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
+import ProductImageDialog from '../components/ui/ProductImageDialog';
 import '../styles/products.css';
 
 // The current schema uses UUID product identifiers and a single description field.
@@ -10,7 +11,6 @@ export default function ProductDetails() {
   const { id } = useParams();
   const [result, setResult] = useState({ id: null, status: 'loading', product: null });
   const [failedImage, setFailedImage] = useState(null);
-  const dialog = useRef(null);
   const product = result.id === id ? result.product : null;
   const status = result.id === id ? result.status : 'loading';
 
@@ -63,19 +63,8 @@ export default function ProductDetails() {
           ) : (
             <article className="product-detail-grid">
               <div className="product-detail-media">
-                {imageAvailable ? <>
-                  <button type="button" className="product-detail-image" onClick={() => dialog.current?.showModal()} aria-label={`Enlarge image of ${product.name}`}>
-                    <img src={product.image_url} alt={product.name} onError={() => setFailedImage(product.image_url)} />
-                  </button>
-                  <button type="button" className="product-detail-zoom" onClick={() => dialog.current?.showModal()}>Enlarge product image</button>
-                  <dialog ref={dialog} className="product-image-dialog" aria-label={`Image of ${product.name}`} onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
-                    <div className="product-image-dialog-inner">
-                      <button type="button" className="product-dialog-close" onClick={() => dialog.current?.close()}>Close ×</button>
-                      <img src={product.image_url} alt={product.name} />
-                      <a href={product.image_url} target="_blank" rel="noopener noreferrer">Open original image</a>
-                    </div>
-                  </dialog>
-                </> : <div className="product-detail-placeholder">Product image unavailable</div>}
+                {imageAvailable ? <ProductImageDialog key={product.image_url} product={product} detail
+                  onError={() => setFailedImage(product.image_url)} /> : <div className="product-detail-placeholder">Product image unavailable</div>}
               </div>
               <div className="product-detail-info">
                 <span className="product-brand">{product.categories?.name || 'Diagnostic products'}</span>

@@ -3,35 +3,25 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import Layout from '../components/layout/Layout';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
+import ProductImageDialog from '../components/ui/ProductImageDialog';
 import '../styles/products.css';
 
 
 
 function ProductCard({ product, brandName }) {
   const [imageFailed, setImageFailed] = useState(false);
-  const imageDialog = useRef(null);
   useEffect(() => setImageFailed(false), [product.image_url]);
   return (
     <article className="product-card">
       <div className="product-img">
         {product.image_url && !imageFailed
-          ? <button type="button" className="product-image-button" aria-label={`Enlarge image of ${product.name}`} onClick={() => imageDialog.current?.showModal()}>
-              <img src={product.image_url} alt={product.name} loading="lazy" onError={() => setImageFailed(true)} />
-              <span className="product-zoom-label">Enlarge image</span>
-            </button>
+          ? <ProductImageDialog key={product.image_url} product={product} onError={() => setImageFailed(true)} />
           : <>
               <svg width="32" height="32" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
               <span>Image unavailable</span>
             </>
         }
       </div>
-      {product.image_url && !imageFailed && <dialog ref={imageDialog} className="product-image-dialog" aria-label={`Image of ${product.name}`} onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
-        <div className="product-image-dialog-inner">
-          <button type="button" className="product-dialog-close" onClick={() => imageDialog.current?.close()} aria-label="Close enlarged image">Close ×</button>
-          <img src={product.image_url} alt={product.name} loading="lazy" />
-          <p>{product.name}</p>
-        </div>
-      </dialog>}
       <div className="product-body">
         <div className="product-brand">{brandName || product.categories?.name || 'Diagnostic products'}</div>
         <h3 className="product-name"><Link to={`/products/${product.id}`}>{product.name}</Link></h3>

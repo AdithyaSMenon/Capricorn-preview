@@ -1,39 +1,13 @@
 import { supabase, isSupabaseConfigured } from './supabase';
 
-/**
- * Uploads a file to a Supabase Storage bucket and returns its public URL.
- * @param {File} file - The File object selected by user input
- * @param {'product-images' | 'product-brochures'} bucketName - Target storage bucket
- * @returns {Promise<string>} Public URL of uploaded file
- */
+// Send the selected File unchanged. A replacement gets its own path so the
+// previous image is still available if the database write fails.
 export async function uploadProductFile(file, bucketName) {
-  if (!file) return '';
-
-  // Sanitized unique filename
-  const timestamp = Date.now();
-  const safeName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_');
-  const filePath = `${timestamp}_${safeName}`;
-
-  if (!isSupabaseConfigured) {
-    console.warn('Supabase credentials not configured. Returning dummy preview object URL.');
-    return URL.createObjectURL(file);
-  }
-
-  const { data, error } = await supabase.storage
-    .from(bucketName)
-    .upload(filePath, file, {
-      cacheControl: '3600',
-      upsert: true,
-    });
-
-  if (error) {
-    console.error(`Error uploading to ${bucketName}:`, error);
-    throw new Error(`Failed to upload ${file.name}: ${error.message}`);
-  }
-
-  const { data: publicUrlData } = supabase.storage
-    .from(bucketName)
-    .getPublicUrl(filePath);
-
-  return publicUrlData.publicUrl;
+  if (!isSupabaseConfigured) throw new Error('Connect to Supabase before uploading.');
+  const bucket = supabase.storage.from(bucketName);
+  const id = Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8, '0')).join('');
+  const path = id + '_' + file.name.replace(/[^a-zA-Z0-9.-]/g, '_').slice(-96);
+  const { error } = await bucket.upload(path, file, { cacheControl: '3600', upsert: false });
+  if (error) throw new Error('Could not upload ' + file.name + '. ' + error.message);
+  return bucket.getPublicUrl(path).data.publicUrl;
 }
