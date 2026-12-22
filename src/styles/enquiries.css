@@ -1,0 +1,106 @@
+.eq-contact { padding-block: clamp(1.6rem, 4vw, 3.5rem); }
+.eq-contact .contact-info { gap: .9rem; }
+.eq-contact .contact-info-card { align-items: flex-start; }
+.eq-phones { display: flex; flex-wrap: wrap; gap: .25rem 1.2rem; }
+.eq-phones a { display: inline-block; text-decoration: underline; text-decoration-color: #b8d6d2; text-underline-offset: .24rem; }
+.eq-contact .contact-form-card h3 { margin-bottom: .35rem; }
+.eq-caption { margin-bottom: 1.35rem; font-size: .9rem; }
+.eq-privacy { color: var(--gray-600); font-size: .82rem; }
+.eq-error, .eq-setup { padding: .85rem 1rem; border-radius: .7rem; background: #fff0ed; color: #932d1d; font-size: .9rem; }
+.eq-setup { background: #fff7e3; color: #784c08; margin-bottom: 1.2rem; }
+.eq-inbox { max-width: 72rem; margin-inline: auto; }
+.eq-inbox button:disabled, .eq-inbox select:disabled { cursor: default; opacity: .55; }
+.eq-head, .eq-tools, .eq-filters, .eq-actions, .eq-pages, .eq-recent {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .6rem;
+}
+.eq-head, .eq-tools, .eq-pages { justify-content: space-between; }
+.eq-inbox .btn { width: auto; }
+.eq-head { margin-bottom: 1.3rem; }
+.eq-head h2 { font-size: 1.5rem; letter-spacing: -.035em; margin-bottom: .2rem; }
+.eq-head p { font-size: .85rem; }
+.eq-tools { gap: 1rem; }
+.eq-tools input { flex: 1 1 15rem; max-width: 21rem; padding-inline: .85rem; min-height: 44px; }
+.eq-filters { gap: .35rem; }
+.eq-filters button {
+  background: white; color: #394a60; border: 1px solid #d8e2eb; border-radius: .65rem;
+  font-size: .83rem; font-weight: 600; min-height: 44px; padding: .5rem .8rem;
+}
+.eq-filters button span { font-variant-numeric: tabular-nums; margin-left: .25rem; }
+.eq-filters button[aria-pressed="true"] { background: #0c2537; color: white; border-color: #0c2537; }
+.eq-inbox :is(button,a):focus-visible, .eq-recent:focus-visible { outline: 3px solid #168a82; outline-offset: -3px; }
+.eq-notice { font-size: .9rem; color: var(--primary-dark); font-weight: 600; }
+.eq-notice:not(:empty), .eq-inbox .eq-error { margin-block: .9rem; }
+.eq-list { display: grid; grid-template-columns: minmax(0,1fr); margin-top: 1rem; gap: .65rem; }
+.eq-card, .eq-empty {
+  background: white; border: 1px solid #dfe6ec; border-radius: .9rem; overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.eq-empty { text-align: center; padding: 2.5rem 1rem; }
+.eq-empty h3 { font-size: 1.05rem; margin-bottom: .35rem; }
+.eq-summary {
+  display: grid; width: 100%; align-items: center; text-align: left; color: #15293c;
+  grid-template-columns: minmax(0,1fr) minmax(0,1.55fr) auto 1.25rem;
+  gap: 1.2rem; padding: 1.1rem 1.35rem; background: white; font-size: .93rem; line-height: 1.55;
+}
+.eq-summary:hover, .eq-summary[aria-expanded="true"], .eq-recent:hover { background: #f1f9f8; }
+.eq-summary[aria-expanded="true"] svg { transform: rotate(180deg); }
+.eq-summary svg { color: var(--primary); }
+.eq-summary small, .eq-recent small { font-size: .8rem; color: #516275; }
+.eq-summary strong, .eq-summary small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eq-subject strong { font-weight: 600; }
+.eq-meta { display: grid; justify-items: end; gap: .3rem; }
+.eq-tag {
+  width: fit-content; display: inline-flex; align-items: center; gap: .38rem;
+  padding: .2rem .65rem; font-weight: 650; font-size: .76rem; border-radius: 2rem;
+}
+.eq-tag::before { content: ''; width: .38rem; height: .38rem; background: currentColor; border-radius: 50%; }
+.eq-new { background: #e6efff; color: #164693; }
+.eq-in_progress { background: #fff1d4; color: #89530c; }
+.eq-resolved { background: #dcf6eb; color: #12604b; }
+.eq-detail {
+  display: grid; grid-template-columns: minmax(0,1.8fr) minmax(13rem,1fr);
+  gap: 2rem; padding: 1.4rem; border-top: 1px solid #dfedea; overflow-wrap: anywhere;
+}
+.eq-message { margin: .6rem 0 1rem; font-size: .94rem; white-space: pre-wrap; max-height: 20rem; overflow: auto; }
+.eq-person { display: grid; align-content: start; color: #44566b; font-size: .88rem; gap: .15rem; }
+.eq-person strong, .eq-person label { font-weight: 650; color: var(--gray-900); }
+.eq-person label { margin-top: .8rem; }
+.eq-person select { display: block; margin-top: .25rem; min-height: 44px; }
+.eq-pages { margin-top: .85rem; font-size: .9rem; }
+.eq-recent { gap: .6rem 1.5rem; padding: 1rem 1.5rem; border-top: 1px solid #eef1f5; font-size: .92rem; overflow-wrap: anywhere; }
+.eq-recent strong { flex: 1 1 10rem; }
+.eq-recent > span:first-of-type { flex: 2 1 12rem; }
+@media (max-width: 1050px) {
+  .eq-tools input { max-width: 100%; }
+  .eq-detail { gap: 1rem; }
+  .eq-summary { gap: .75rem; padding: 1rem; }
+}
+@media (max-width: 940px) {
+  .eq-detail { grid-template-columns: minmax(0,1fr); padding: 1rem; }
+  .eq-summary { grid-template-columns: minmax(0,1fr) auto; }
+  .eq-customer, .eq-subject, .eq-meta { grid-column: 1 / -1; }
+  .eq-meta { grid-row: 1; display: flex; flex-wrap: wrap; justify-content: space-between; }
+  .eq-customer { grid-column: 1; }
+  .eq-summary svg { grid-row: 2; grid-column: 2; }
+  .eq-actions .btn { flex: 1 1 auto; }
+  .eq-recent { padding: 1rem; }
+}
+@media (max-width: 768px) {
+  .eq-contact .contact-form-card { grid-row: 1; }
+  .eq-contact .form-control, .eq-inbox .form-control { font-size: 1rem; }
+}
+@media (max-width: 520px) {
+  .eq-filters { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .eq-filters button { padding-inline: .2rem; }
+  .eq-head h2 { font-size: 1.28rem; }
+  .eq-head .btn { padding-inline: .7rem; }
+  .eq-recent strong, .eq-recent > span:first-of-type { flex-basis: 100%; }
+  .eq-meta small { font-size: .74rem; }
+}
+.eq-contact .form-control, .eq-contact .submit-success { scroll-margin-top: 90px; }
+.eq-contact .submit-success { padding-inline: .4rem; }
+.eq-inbox .eq-person .eq-notice:not(:empty) { margin: .2rem 0 0; }
+@media (max-width: 480px) {
+  .admin-main:has(.eq-inbox, .eq-recent) .admin-user { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .admin-main:has(.eq-inbox, .eq-recent) .admin-user svg { display: none; }
+}

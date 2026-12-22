@@ -1,11 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
+import { receivedAt, statuses } from '../../lib/enquiries';
+import '../../styles/enquiries.css';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 
 export default function AdminDashboard() {
   const [counts, setCounts] = useState({ products: 0, categories: 0, brands: 0, enquiries: 0 });
   const [enquiries, setEnquiries] = useState([]);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -13,18 +16,20 @@ export default function AdminDashboard() {
       supabase.from('products').select('*', { count: 'exact', head: true }),
       supabase.from('categories').select('*', { count: 'exact', head: true }),
       supabase.from('brands').select('*', { count: 'exact', head: true }),
-      supabase.from('enquiries').select('*', { count: 'exact', head: true }),
-      supabase.from('enquiries').select('*').order('created_at', { ascending: false }).limit(5),
-    ]).then(([p, c, b, e, recentE]) => {
+      supabase.from('enquiries').select('*', { count: 'exact' }).order('created_at', { ascending: false, nullsFirst: false }).order('id', { ascending: false }).limit(5),
+    ]).then(([p, c, b, recentE]) => {
       setCounts({
-        products: p.count || 0,
-        categories: c.count || 0,
-        brands: b.count || 0,
-        enquiries: e.count || 0,
+        products: p.count ?? '—',
+        categories: c.count ?? '—',
+        brands: b.count ?? '—',
+        enquiries: recentE.count ?? '—',
       });
+      setFailed(Boolean(recentE.error));
       if (recentE.data) setEnquiries(recentE.data);
-      setLoading(false);
-    });
+    }).catch(() => {
+      setFailed(true);
+      setCounts({ products: '—', categories: '—', brands: '—', enquiries: '—' });
+    }).finally(() => setLoading(false));
   }, []);
 
   const STAT_CARDS = [
@@ -73,28 +78,18 @@ export default function AdminDashboard() {
       <div className="admin-table-wrap">
         <div className="admin-table-header">
           <h3>Recent Enquiries</h3>
-          <Link to="/admin/enquiries" className="btn btn-ghost btn-sm">View All</Link>
+          <Link to="/admin/enquiries" className="btn btn-ghost btn-sm">Open inbox</Link>
         </div>
-        {enquiries.length === 0 ? (
-          <p style={{ padding: '1.5rem', color: 'var(--gray-400)', fontSize: '0.875rem' }}>No enquiries yet.</p>
-        ) : (
-          <table className="admin-table">
-            <thead>
-              <tr><th>Name</th><th>Phone</th><th>Email</th><th>Product Interest</th><th>Date</th></tr>
-            </thead>
-            <tbody>
-              {enquiries.map(e => (
-                <tr key={e.id}>
-                  <td>{e.name}</td>
-                  <td>{e.phone}</td>
-                  <td>{e.email || '—'}</td>
-                  <td>{e.product_of_interest || '—'}</td>
-                  <td>{new Date(e.created_at).toLocaleDateString()}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+        {failed ? <p className="eq-error" role="alert">Could not load enquiries. Open the inbox to retry.</p>
+          : !enquiries.length ? <p className="eq-empty">No enquiries yet.</p>
+          : enquiries.map(item => (
+            <Link key={item.id} className="eq-recent" to="/admin/enquiries" state={{ enquiryId: item.id }}>
+              <strong>{item.name}</strong>
+              <span>{item.product_of_interest || 'General enquiry'}</span>
+              {item.status && <span className={'eq-tag eq-' + item.status}>{statuses[item.status]}</span>}
+              <small>{receivedAt(item.created_at)} IST</small>
+            </Link>
+          ))}
       </div>
     </div>
   );

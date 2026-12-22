@@ -121,46 +121,4 @@ export function AdminBrands() {
   return <Catalogue table="brands" title="Brand Partners" />;
 }
 
-export function AdminEnquiries() {
-  const [enquiries, setEnquiries] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    supabase.from('enquiries').select('*').order('created_at', { ascending: false }).then(({ data }) => {
-      setEnquiries(data || []);
-      setLoading(false);
-    });
-  }, []);
-
-  return (
-    <div className="admin-table-wrap">
-      <div className="admin-table-header">
-        <h3>Enquiries ({enquiries.length})</h3>
-      </div>
-      {loading ? <LoadingSpinner /> : enquiries.length === 0 ? (
-        <p style={{ padding: '2rem', color: 'var(--gray-400)', textAlign: 'center' }}>No enquiries yet.</p>
-      ) : (
-        <div style={{ overflowX: 'auto' }}>
-          <table className="admin-table">
-            <thead>
-              <tr><th>Date</th><th>Name</th><th>Hospital/Lab</th><th>Phone</th><th>Email</th><th>Product Interest</th><th>Message</th></tr>
-            </thead>
-            <tbody>
-              {enquiries.map(e => (
-                <tr key={e.id}>
-                  <td style={{ whiteSpace: 'nowrap' }}>{new Date(e.created_at).toLocaleDateString()}</td>
-                  <td style={{ fontWeight: 600 }}>{e.name}</td>
-                  <td>{e.hospital_lab_name || '—'}</td>
-                  <td>{e.phone}</td>
-                  <td>{e.email || '—'}</td>
-                  <td>{e.product_of_interest || '—'}</td>
-                  <td style={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.message || '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  );
-}
+export { default as AdminEnquiries } from './AdminEnquiries';

@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import Layout from '../components/layout/Layout';
+import { dialNumber } from '../lib/enquiries';
 import '../styles/pages.css';
+import '../styles/enquiries.css';
 
 const CONTACT_INFO = [
   {
@@ -22,8 +24,7 @@ const CONTACT_INFO = [
       </svg>
     ),
     title: 'Phone (Landline)',
-    value: '0487 2332166 / 2323266',
-    href: 'tel:04872332166',
+    numbers: ['0487 2332166', '0487 2323266'],
   },
   {
     icon: (
@@ -32,8 +33,7 @@ const CONTACT_INFO = [
       </svg>
     ),
     title: 'Mobile',
-    value: '+91 83019 59266 / 94471 23266',
-    href: 'tel:+918301959266',
+    numbers: ['+91 83019 59266', '+91 94471 23266'],
   },
   {
     icon: (
@@ -73,25 +73,48 @@ const INITIAL_FORM = {
 
 export default function Contact() {
   const [searchParams] = useSearchParams();
-  const [form, setForm] = useState(() => ({ ...INITIAL_FORM, product_of_interest: searchParams.get('product') || '' }));
+  const product = (searchParams.get('product') || '').slice(0, 240);
+  return <EnquiryPage key={product} product={product} />;
+}
+
+function EnquiryPage({ product }) {
+  const [form, setForm] = useState(() => ({ ...INITIAL_FORM, product_of_interest: product }));
+  const pending = useRef(false);
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted]   = useState(false);
   const [error, setError]           = useState('');
 
-  const handleChange = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }));
+  const handleChange = e => {
+    const { name, value } = e.target;
+    e.target.setCustomValidity('');
+    setForm(f => ({ ...f, [name]: value }));
+  };
 
   const handleSubmit = async e => {
     e.preventDefault();
+    if (pending.current) return;
+    const fields = Object.fromEntries(Object.entries(form).map(([key, value]) => [key, value.trim()]));
+    if (!fields.name || !dialNumber(fields.phone)) {
+      const input = e.currentTarget.elements.namedItem(!fields.name ? 'name' : 'phone');
+      input.setCustomValidity(!fields.name ? 'Enter your name.' : 'Enter a phone number with 7 to 15 digits.');
+      input.reportValidity();
+      return;
+    }
+    pending.current = true;
     setSubmitting(true);
     setError('');
     try {
-      const { error: err } = await supabase.from('enquiries').insert([form]);
+      const { error: err } = await supabase.from('enquiries').insert([fields]);
       if (err) throw err;
       setSubmitted(true);
       setForm(INITIAL_FORM);
     } catch {
-      setError('Something went wrong. Please try again or contact us by phone.');
+      setError('We couldn’t confirm delivery. Your details are still here. Check your connection or call our office.');
     } finally {
+      pending.current = false;
       setSubmitting(false);
     }
   };
@@ -101,14 +124,13 @@ export default function Contact() {
       {/* Hero */}
       <section className="contact-hero">
         <div className="container">
-          <span className="section-label" style={{ background: 'rgba(255,255,255,0.15)', color: '#fff' }}>Contact</span>
-          <h1>Get In Touch</h1>
-          <p>We're here to help with product enquiries, orders and support</p>
+          <h1>Contact our team</h1>
+          <p>Ask about pricing, availability, brochures or service.</p>
         </div>
       </section>
 
       {/* Main Grid */}
-      <section className="section">
+      <section className="section eq-contact">
         <div className="container">
           <div className="contact-grid">
 
@@ -116,9 +138,9 @@ export default function Contact() {
             <div className="contact-info">
               <div>
                 <span className="section-label">Contact Information</span>
-                <h2 style={{ marginTop: '0.5rem', marginBottom: '0.25rem' }}>We'd Love to Hear From You</h2>
+                <h2 style={{ marginTop: '0.5rem', marginBottom: '0.25rem' }}>Capricorn Diagnostics</h2>
                 <p style={{ marginBottom: '1.5rem' }}>
-                  Reach out for product enquiries, pricing, brochures or any support you need.
+                  Call or email our Thrissur office.
                 </p>
               </div>
               {CONTACT_INFO.map((item, i) => (
@@ -126,7 +148,8 @@ export default function Contact() {
                   <div className="contact-info-icon">{item.icon}</div>
                   <div>
                     <h4>{item.title}</h4>
-                    {item.href
+                    {item.numbers ? <div className="eq-phones">{item.numbers.map(n =>
+                      <a key={n} href={'tel:' + dialNumber(n)}>{n}</a>)}</div> : item.href
                       ? <a href={item.href}>{item.value}</a>
                       : <p style={{ whiteSpace: 'pre-line' }}>{item.value}</p>
                     }
@@ -138,51 +161,54 @@ export default function Contact() {
             {/* Form */}
             <div className="contact-form-card">
               {submitted ? (
-                <div className="submit-success" role="status">
+                <div className="submit-success" role="status" tabIndex={-1}
+                  ref={node => { if (node) node.focus(); }}>
                   <div className="submit-success-icon">
                     <svg width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
                   </div>
-                  <h3>Thank You!</h3>
-                  <p>Our team will contact you shortly.</p>
+                  <h3>Enquiry received</h3>
+                  <p>Thank you for contacting Capricorn Diagnostics. Our team will follow up using the details you provided.</p>
                   <button className="btn btn-primary btn-sm" onClick={() => setSubmitted(false)}>Send Another Enquiry</button>
                 </div>
               ) : (
                 <>
-                  <h3>Send an Enquiry</h3>
-                  {error && <div className="login-error" role="alert">{error}</div>}
+                  <h3>Send an enquiry</h3>
+                  <p className="eq-caption">Only your name and phone number are required.</p>
                   <form className="form-stack" onSubmit={handleSubmit} id="enquiry-form">
                     <div className="form-row">
                       <div className="form-group">
                         <label htmlFor="c-name">Name *</label>
-                        <input id="c-name" name="name" autoComplete="name" className="form-control" required value={form.name} onChange={handleChange} placeholder="Your full name" />
+                        <input id="c-name" name="name" maxLength={100} readOnly={submitting} autoComplete="name" className="form-control" required value={form.name} onChange={handleChange} placeholder="Your full name" />
                       </div>
                       <div className="form-group">
                         <label htmlFor="c-phone">Phone *</label>
-                        <input id="c-phone" name="phone" type="tel" autoComplete="tel" className="form-control" required value={form.phone} onChange={handleChange} placeholder="+91 XXXXX XXXXX" />
+                        <input id="c-phone" name="phone" maxLength={30} readOnly={submitting} type="tel" inputMode="tel" autoComplete="tel" className="form-control" required value={form.phone} onChange={handleChange} placeholder="+91 XXXXX XXXXX" />
                       </div>
                     </div>
                     <div className="form-group">
                       <label htmlFor="c-email">Email</label>
-                      <input id="c-email" name="email" autoComplete="email" type="email" className="form-control" value={form.email} onChange={handleChange} placeholder="your@email.com" />
+                      <input id="c-email" name="email" maxLength={254} readOnly={submitting} autoComplete="email" type="email" className="form-control" value={form.email} onChange={handleChange} placeholder="your@email.com" />
                     </div>
                     <div className="form-row">
                       <div className="form-group">
                         <label htmlFor="c-hospital">Hospital / Lab Name</label>
-                        <input id="c-hospital" name="hospital_lab_name" className="form-control" value={form.hospital_lab_name} onChange={handleChange} placeholder="Institution name" />
+                        <input id="c-hospital" name="hospital_lab_name" maxLength={160} readOnly={submitting} className="form-control" value={form.hospital_lab_name} onChange={handleChange} placeholder="Institution name" />
                       </div>
                       <div className="form-group">
                         <label htmlFor="c-company">Company</label>
-                        <input id="c-company" name="company" className="form-control" value={form.company} onChange={handleChange} placeholder="Company name" />
+                        <input id="c-company" name="company" maxLength={160} readOnly={submitting} className="form-control" value={form.company} onChange={handleChange} placeholder="Company name" />
                       </div>
                     </div>
                     <div className="form-group">
                       <label htmlFor="c-product">Product of Interest</label>
-                      <input id="c-product" name="product_of_interest" className="form-control" value={form.product_of_interest} onChange={handleChange} placeholder="e.g. Hematology Analyzer, Rapid Test Kits" />
+                      <input id="c-product" name="product_of_interest" maxLength={240} readOnly={submitting} className="form-control" value={form.product_of_interest} onChange={handleChange} placeholder="e.g. Hematology Analyzer, Rapid Test Kits" />
                     </div>
                     <div className="form-group">
                       <label htmlFor="c-message">Message</label>
-                      <textarea id="c-message" name="message" rows={5} className="form-control" value={form.message} onChange={handleChange} placeholder="How can we help you?" />
+                      <textarea id="c-message" name="message" maxLength={3000} readOnly={submitting} rows={4} className="form-control" value={form.message} onChange={handleChange} placeholder="How can we help you?" />
                     </div>
+                    <small className="eq-privacy">Please leave out patient names, test results and other medical details.</small>
+                    {error && <div className="eq-error" role="alert">{error}</div>}
                     <button type="submit" className="btn btn-primary" disabled={submitting} style={{ width: '100%', justifyContent: 'center' }}>
                       {submitting ? 'Sending...' : 'Send Enquiry'}
                     </button>
