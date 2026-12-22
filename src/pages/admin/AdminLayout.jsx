@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import LoadingSpinner from '../../components/ui/LoadingSpinner';
+import { supabase } from '../../lib/supabase';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import logo from '../../assets/logo.png';
@@ -35,7 +37,63 @@ const NAV = [
   },
 ];
 
-export default function AdminLayout({ currentPage }) {
+// Client-side access check for the dashboard. Supabase RLS enforces data access.
+export default function AdminLayout(props) {
+  const { user, logout } = useAuth();
+  const [access, setAccess] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+  const uid = user?.id;
+
+  useEffect(() => {
+    if (!uid) return;
+    let active = true;
+    let request = 0;
+    async function check() {
+      const token = ++request;
+      let status = 'error';
+      try {
+        const { data, error } = await supabase.from('capricorn_admins')
+          .select('user_id').eq('user_id', uid).maybeSingle();
+        if (!error) status = data?.user_id === uid ? 'approved' : 'denied';
+      } catch {
+        // Show a retry option without exposing internal database errors.
+      }
+      if (active && token === request) setAccess({ uid, status });
+    }
+    check();
+    window.addEventListener('focus', check);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', check);
+    };
+  }, [uid, attempt]);
+
+  if (!uid || access?.uid !== uid) return <LoadingSpinner />;
+  if (access.status === 'approved') return <DashboardLayout {...props} />;
+
+  const denied = access.status === 'denied';
+  return (
+    <main className="admin-login-page">
+      <section className="admin-login-card" role="alert">
+        <h2>{denied ? 'Administrator access required' : 'Unable to verify access'}</h2>
+        <p className="subtitle">
+          {denied ? 'This account has not been approved to manage the catalogue.'
+            : 'Check your connection and the administrator configuration, then try again.'}
+        </p>
+        <div className="login-form">
+          <button type="button" className="btn btn-primary" onClick={() => {
+            setAccess(null);
+            setAttempt(value => value + 1);
+          }}>Check again</button>
+          <button type="button" className="btn btn-ghost" onClick={() => logout()}>Sign out</button>
+          <NavLink className="btn btn-ghost" to="/">Return to website</NavLink>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function DashboardLayout({ currentPage }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
